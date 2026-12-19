@@ -1,4 +1,4 @@
-import { STORAGE_KEY, freshLibrary, safeUrl, isLocalMedia, isBundledSource, bestSource, validateLibrary, getProgress, progressPercent, directionalIndex } from './library.mjs';
+import { STORAGE_KEY, pageFromHash, freshLibrary, safeUrl, isLocalMedia, isBundledSource, bestSource, validateLibrary, getProgress, progressPercent, directionalIndex } from './library.mjs';
 import { storeMedia, readMedia, removeMedia } from './media-store.mjs';
 
 const app = document.querySelector('#app');
@@ -22,10 +22,10 @@ const icon = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" 
 let library;
 try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY)); library = validateLibrary(data) ? data : freshLibrary(); }
 catch { library = freshLibrary(); }
-let page = 'home', query = '', current = null, toastTimer, mediaObjectUrl;
+let page = pageFromHash(globalThis.location?.hash), query = '', current = null, toastTimer, mediaObjectUrl;
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(library)); }
-  catch { toast('Storage is unavailable. Export a backup before leaving.'); }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(library)); return true; }
+  catch { toast('Storage is unavailable. Export a backup before leaving.'); return false; }
 }
 function toast(message) {
   const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('visible');
@@ -44,11 +44,11 @@ function section(title, subtitle, items, empty) {
 function render() {
   const nav = [['home', 'Home'], ['library', 'Library'], ['settings', 'Settings']];
   const matches = library.items.filter((item) => `${item.title} ${item.description || ''}`.toLowerCase().includes(query.toLowerCase()));
-  const featured = library.items.find((item) => item.demo) || library.items[0];
+  const featured = library.items.find((item) => item.saved && item.demo) || library.items.find((item) => item.saved);
   let content;
   if (query) content = section('Search results', `${matches.length} titles`, matches, 'No titles match your search.');
-  else if (page === 'settings') content = `<section class="shelf settings"><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p>Your library stays on this device. Export a backup to move it to another browser.</p><div class="setting-row"><div><h3>Library backup</h3><p>Download or restore a JSON copy of your library.</p></div><div class="actions"><button class="secondary" data-action="export">Export</button><button class="secondary" data-action="import">Import</button></div></div><input id="import-file" type="file" accept="application/json,.json" hidden><div class="setting-row"><div><h3>About FrameShelf</h3><p>Independent, local-first video library · Version 1.0.0</p></div></div></section>`;
-  else if (page === 'library') content = section('Library', `${library.items.filter((i) => i.saved).length} titles`, library.items.filter((i) => i.saved), 'Save a title to see it here.');
+  else if (page === 'settings') content = `<section class="shelf settings"><p class="eyebrow">PREFERENCES</p><h1>Settings</h1><p>Your library stays in this browser.</p><div class="setting-row"><div><h3>Library backup</h3><p>Download or restore library details and progress as JSON. Local video files are excluded.</p></div><div class="actions"><button class="secondary" data-action="export">Export</button><button class="secondary" data-action="import">Import</button></div></div><input id="import-file" type="file" accept="application/json,.json" hidden><div class="setting-row"><div><h3>About FrameShelf</h3><p>Independent, local-first video library · Version 1.0.0</p></div></div></section>`;
+  else if (page === 'library') content = section('Library', `${library.items.length} titles`, library.items, 'Add a video to start your collection.');
   else {
     const recent = library.items.filter((item) => Object.values(item.progress).some((p) => p && p.time > 0 && p.time < p.duration - 2));
     content = `${featured ? `<section class="hero ${artClass(featured)}"><div class="hero-content"><p class="eyebrow accent"><span class="spark">✦</span> FEATURED TITLE</p><h1>${escape(featured.title)}</h1><p class="hero-meta">${escape(featured.year || 'Personal')} <span>·</span> ${featured.type === 'series' ? 'Series' : 'Film'}${featured.demo ? ' <span>·</span> Original short' : ''}</p><p class="hero-description">${escape(featured.description || 'A title from your personal library.')}</p><div class="actions"><button class="primary" data-play="${escape(featured.id)}">${icon('play')} Play</button><button class="secondary" data-detail="${escape(featured.id)}">Details</button></div></div></section>` : ''}${recent.length ? section('Continue watching', `${recent.length} titles`, recent, '') : ''}${section('Your shelf', `${library.items.length} titles`, library.items, 'Add a video to start your collection.')}`;
@@ -74,7 +74,7 @@ function openEditor(id) {
   const item = itemById(id);
   const lines = (item?.sources || []).map((s) => `${s.quality || 0} | ${s.url}`).join('\n');
   const episodes = (item?.episodes || []).map((ep) => `${ep.title} | ${ep.sources[0]?.url || ''}`).join('\n');
-  editor.innerHTML = `<form class="dialog-body" id="title-form"><button type="button" class="close" data-close="editor" aria-label="Close">${icon('close')}</button><p class="eyebrow accent">PERSONAL LIBRARY</p><h2 id="editor-title">${item ? 'Edit title' : 'Add a title'}</h2><label>Title<input name="title" required maxlength="120" value="${escape(item?.title || '')}"></label><div class="form-row"><label>Type<select name="type"><option value="movie">Film</option><option value="series" ${item?.type === 'series' ? 'selected' : ''}>Series</option></select></label><label>Year<input name="year" maxlength="4" pattern="[0-9]{4}" value="${escape(item?.year || '')}" placeholder="2026"></label></div><label>Description<textarea name="description" maxlength="1000">${escape(item?.description || '')}</textarea></label><label>Film sources<textarea name="sources" placeholder="1080 | https://example.com/video.mp4">${escape(lines)}</textarea><small>One direct video URL per line, optionally preceded by quality and |.</small></label><label>Or add a local film file<input name="file" type="file" accept="video/*"><small>Files stay in this browser's local storage.</small></label><label>Series episodes<textarea name="episodes" placeholder="Episode 1 | https://example.com/episode.mp4">${escape(episodes)}</textarea><small>One episode per line as title | direct video URL.</small></label><p class="form-error" role="alert"></p><button class="primary" type="submit">Save title</button></form>`;
+  editor.innerHTML = `<form class="dialog-body" id="title-form"><button type="button" class="close" data-close="editor" aria-label="Close">${icon('close')}</button><p class="eyebrow accent">PERSONAL LIBRARY</p><h2 id="editor-title">${item ? 'Edit title' : 'Add a title'}</h2><label>Title<input name="title" required maxlength="120" value="${escape(item?.title || '')}"></label><div class="form-row"><label>Type<select name="type"><option value="movie">Film</option><option value="series" ${item?.type === 'series' ? 'selected' : ''}>Series</option></select></label><label>Year<input name="year" maxlength="4" pattern="[0-9]{4}" value="${escape(item?.year || '')}" placeholder="2026"></label></div><label>Description<textarea name="description" maxlength="1000">${escape(item?.description || '')}</textarea></label><label data-type-field="movie" ${item?.type === 'series' ? 'hidden' : ''}>Film sources<textarea name="sources" placeholder="1080 | https://example.com/video.mp4">${escape(lines)}</textarea><small>One direct video URL per line, optionally preceded by quality and |.</small></label><label data-type-field="movie" ${item?.type === 'series' ? 'hidden' : ''}>Or add a local film file<input name="file" type="file" accept="video/*"><small>Files stay in this browser and are excluded from JSON backups.</small></label><label data-type-field="series" ${item?.type === 'series' ? '' : 'hidden'}>Series episodes<textarea name="episodes" placeholder="Episode 1 | https://example.com/episode.mp4">${escape(episodes)}</textarea><small>One episode per line as title | direct video URL.</small></label><p class="form-error" role="alert"></p><button class="primary" type="submit">Save title</button></form>`;
   editor.querySelector('form').addEventListener('submit', async (event) => {
     event.preventDefault(); const data = new FormData(event.currentTarget);
     const rows = (name) => String(data.get(name)).split('\n').map((line) => line.trim()).filter(Boolean);
@@ -93,7 +93,7 @@ function openEditor(id) {
       if (type === 'movie' ? !sources.length : !eps.length) throw new Error('Add at least one source or episode.');
       const updated = { ...(item || {}), id: item?.id || crypto.randomUUID(), title, type, year: data.get('year'), description: data.get('description'), sources, episodes: eps, saved: item?.saved ?? true, progress: item?.progress || {} };
       if (item) library.items = library.items.map((i) => i.id === id ? updated : i); else library.items.push(updated);
-      persist(); editor.close(); render(); toast('Title saved');
+      const saved = persist(); editor.close(); render(); if (saved) toast('Title saved');
     } catch (error) { editor.querySelector('.form-error').textContent = error.message; }
   });
   editor.showModal();
@@ -127,8 +127,8 @@ player.addEventListener('close', () => { current?.save?.(); const video = player
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button, a.brand'); if (!button) return;
   const d = button.dataset;
-  if (button.classList.contains('brand')) { event.preventDefault(); page = 'home'; query = ''; render(); }
-  if (d.page) { page = d.page; query = ''; render(); }
+  if (button.classList.contains('brand')) { event.preventDefault(); navigate('home'); }
+  if (d.page) navigate(d.page);
   if (d.detail) openDetail(d.detail);
   if (d.edit) { if (details.open) details.close(); openEditor(d.edit); }
   if (d.remove) removeTitle(d.remove);
@@ -152,11 +152,15 @@ document.addEventListener('input', (event) => {
   }
 });
 document.addEventListener('change', async (event) => {
+  if (event.target.name === 'type' && editor.open) {
+    for (const field of editor.querySelectorAll('[data-type-field]')) field.hidden = field.dataset.typeField !== event.target.value;
+    return;
+  }
   if (event.target.id !== 'import-file' || !event.target.files[0]) return;
   try {
     const data = JSON.parse(await event.target.files[0].text());
     if (!validateLibrary(data)) throw new Error('Invalid FrameShelf backup.');
-    if (confirm('Replace the current library with this backup?')) { library = data; persist(); render(); toast('Backup restored'); }
+    if (confirm('Replace the current library with this backup?')) { library = data; const saved = persist(); render(); if (saved) toast('Backup restored'); }
   } catch (error) { toast(error.message || 'Unable to read backup.'); }
   event.target.value = '';
 });
@@ -173,6 +177,15 @@ document.addEventListener('keydown', (event) => {
   if (index < 0) { event.preventDefault(); elements[0].focus(); return; }
   const next = directionalIndex(active.getBoundingClientRect(), elements.map((el) => el.getBoundingClientRect()), direction);
   if (next >= 0) { event.preventDefault(); elements[next].focus(); }
+});
+function navigate(destination) {
+  page = pageFromHash(destination); query = '';
+  if (globalThis.location && location.hash !== `#${page}`) location.hash = page;
+  render();
+}
+globalThis.addEventListener?.('hashchange', () => {
+  const destination = pageFromHash(location.hash);
+  if (destination !== page) { page = destination; query = ''; render(); }
 });
 render();
 if ('serviceWorker' in navigator && location.hostname !== 'appassets.frameshelf.local' && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {

@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freshLibrary, safeUrl, isLocalMedia, bestSource, validateLibrary, getProgress, progressPercent, directionalIndex } from '../library.mjs';
+import { freshLibrary, safeUrl, isLocalMedia, bestSource, validateLibrary, getProgress, progressPercent, directionalIndex, pageFromHash } from '../library.mjs';
 import { makeServer } from '../server.mjs';
+
+test('navigation hashes resolve to supported views', () => {
+  assert.equal(pageFromHash('#library'), 'library');
+  assert.equal(pageFromHash('#settings'), 'settings');
+  assert.equal(pageFromHash('#unknown'), 'home');
+  assert.equal(pageFromHash(), 'home');
+});
 
 test('fresh libraries are independent and valid', () => {
   const first = freshLibrary(); first.items[0].title = 'Changed';

@@ -1,4 +1,4 @@
-const CACHE = 'frameshelf-shell-v4';
+const CACHE = 'frameshelf-shell-v5';
 const FILES = ['./', './index.html', './style.css', './app.mjs', './library.mjs', './media-store.mjs', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/orbit.svg', './assets/tide.svg', './assets/mountains.svg', './media/quiet-orbit.mp4', './media/tidal-light.mp4', './media/paper-mountains.mp4'];
 const SHELL = new Set(FILES.map((path) => new URL(path, self.location.href).href));
 self.addEventListener('install', (event) => { event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting())); });

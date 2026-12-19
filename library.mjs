@@ -1,5 +1,10 @@
 export const STORAGE_KEY = 'frameshelf.library.v1';
 
+export function pageFromHash(hash = '') {
+  const page = hash.replace(/^#/, '');
+  return ['home', 'library', 'settings'].includes(page) ? page : 'home';
+}
+
 export const sample = {
   id: 'quiet-orbit', title: 'The Quiet Orbit', type: 'movie', year: '2026',
   description: 'A short, original animated study of a planet drifting through a distant field of stars.',
