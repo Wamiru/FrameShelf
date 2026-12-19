@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FrameShelf
+Comment=Local video library
+Exec=frameshelf
+Icon=frameshelf
+Terminal=true
+Categories=AudioVideo;Video;

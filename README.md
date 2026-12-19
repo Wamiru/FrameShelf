@@ -1,6 +1,19 @@
 # FrameShelf
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo.svg">
+  <img src="assets/logo-light.svg" alt="FrameShelf" width="360">
+</picture>
+
 An independent, local-first video library. FrameShelf runs without a Stremio account, server, core, or installed application. It has no analytics or built-in third-party catalog. Add direct video URLs you have permission to watch.
+
+## Brand assets
+
+The stacked frames and play symbol use mint `#9cf3d0`, blue `#66a9ff`, and charcoal `#10141c`. The logo files include a light-background version. Transparent SVG and PNG logos, a standalone mark, PNG icons, a Windows ICO, and a macOS ICNS are in `assets/`.
+
+The web app uses the logo, favicon, Apple touch icon, and PWA icons. Android uses a legacy vector icon, an adaptive icon on Android 8+, and a TV banner. The Windows executable embeds the ICO through the checked-in `frameshelf_windows_amd64.syso` resource. Linux desktop integration is available through `sh tools/install-linux.sh` after building, with `~/.local/bin` on the desktop session PATH. The ICNS is ready for a macOS app bundle.
+
+Edit `tools/make-brand-icons.mjs` and run `npm run brand` to regenerate the artwork. After changing the ICO, run `powershell -ExecutionPolicy Bypass -File tools/build-windows-icon.ps1` to regenerate the Windows resource. This step requires Go and downloads the pinned `rsrc` tool. Normal builds use the checked-in resource.
 
 ## Run locally
 

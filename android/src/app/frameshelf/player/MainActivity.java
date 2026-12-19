@@ -109,6 +109,7 @@ public final class MainActivity extends Activity {
         if (name.endsWith(".css")) return "text/css";
         if (name.endsWith(".svg")) return "image/svg+xml";
         if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".ico")) return "image/vnd.microsoft.icon";
         if (name.endsWith(".mp4")) return "video/mp4";
         return "application/manifest+json";
     }

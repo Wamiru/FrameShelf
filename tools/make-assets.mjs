@@ -1,5 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { deflateSync } from 'node:zlib';
+import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -7,29 +6,7 @@ import { resolve } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 await mkdir(resolve(root, 'assets'), { recursive: true });
 await mkdir(resolve(root, 'media'), { recursive: true });
-function crc32(buffer) {
-  let crc = 0xffffffff;
-  for (const byte of buffer) { crc ^= byte; for (let n = 0; n < 8; n++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1)); }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-function chunk(type, data) {
-  const name = Buffer.from(type), size = Buffer.alloc(4), crc = Buffer.alloc(4);
-  size.writeUInt32BE(data.length); crc.writeUInt32BE(crc32(Buffer.concat([name, data])));
-  return Buffer.concat([size, name, data, crc]);
-}
-for (const size of [192, 512]) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const a = x / size, b = y / size;
-    const letter = (a >= .235 && a < .345 && b >= .255 && b < .75) || (a >= .235 && a < .765 && b >= .255 && b < .35) || (a >= .235 && a < .67 && b >= .46 && b < .55);
-    const triangle = a > .57 && a < .74 && Math.abs(b - .69) < (.74 - a) * .56;
-    const color = letter ? [156,243,208] : triangle ? [102,169,255] : [16,20,28];
-    const i = y * (size * 4 + 1) + 1 + x * 4; raw.set([...color,255], i);
-  }
-  const header = Buffer.alloc(13); header.writeUInt32BE(size, 0); header.writeUInt32BE(size, 4); header[8] = 8; header[9] = 6;
-  const png = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR',header), chunk('IDAT',deflateSync(raw)), chunk('IEND',Buffer.alloc(0))]);
-  await writeFile(resolve(root, `assets/icon-${size}.png`), png);
-}
+await import('./make-brand-icons.mjs');
 // Draw an original planet illustration and animate a slow camera move with ffmpeg.
 const w = 960, h = 540, pixels = Buffer.alloc(w * h * 3);
 let seed = 2731;

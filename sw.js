@@ -1,5 +1,5 @@
-const CACHE = 'frameshelf-shell-v5';
-const FILES = ['./', './index.html', './style.css', './app.mjs', './library.mjs', './media-store.mjs', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/orbit.svg', './assets/tide.svg', './assets/mountains.svg', './media/quiet-orbit.mp4', './media/tidal-light.mp4', './media/paper-mountains.mp4'];
+const CACHE = 'frameshelf-shell-v6';
+const FILES = ['./', './index.html', './style.css', './app.mjs', './library.mjs', './media-store.mjs', './manifest.webmanifest', './assets/logo.svg', './assets/brand-mark.svg', './assets/icon.svg', './assets/frameshelf.ico', './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/orbit.svg', './assets/tide.svg', './assets/mountains.svg', './media/quiet-orbit.mp4', './media/tidal-light.mp4', './media/paper-mountains.mp4'];
 const SHELL = new Set(FILES.map((path) => new URL(path, self.location.href).href));
 self.addEventListener('install', (event) => { event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (event) => { event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('frameshelf-shell-') && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())); });

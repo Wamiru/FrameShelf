@@ -6,12 +6,20 @@ $files = @(
     '.gitignore', '.nojekyll', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
     'index.html', 'style.css', 'app.mjs', 'library.mjs', 'media-store.mjs', 'server.mjs',
     'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go',
-    'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/orbit.svg',
+    'assets/icon.svg', 'assets/icon-maskable.svg', 'assets/brand-mark.svg', 'assets/logo.svg', 'assets/logo-light.svg',
+    'assets/logo.png', 'assets/logo-light.png', 'assets/frameshelf.ico', 'assets/frameshelf.icns',
+    'assets/icon-16.png', 'assets/icon-32.png', 'assets/icon-48.png', 'assets/icon-64.png', 'assets/icon-128.png',
+    'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-256.png', 'assets/icon-512.png', 'assets/icon-1024.png',
+    'assets/icon-maskable-512.png', 'frameshelf_windows_amd64.syso', 'assets/orbit.svg',
     'assets/tide.svg', 'assets/mountains.svg', 'media/quiet-orbit.mp4', 'media/tidal-light.mp4',
     'media/paper-mountains.mp4', 'tests/library.test.mjs', 'tests/ui.test.mjs',
-    'tools/make-assets.mjs', 'tools/build-desktop.ps1', 'tools/package-source.ps1',
+    'tests/branding.test.mjs', 'tools/make-assets.mjs', 'tools/make-brand-icons.mjs', 'tools/build-windows-icon.ps1',
+    'tools/install-linux.sh', 'packaging/linux/frameshelf.desktop', 'tools/build-desktop.ps1', 'tools/package-source.ps1',
     'android/build.ps1', 'android/AndroidManifest.xml', 'android/res/drawable/icon.xml',
-    'android/res/drawable/banner.xml', 'android/src/app/frameshelf/player/MainActivity.java',
+    'android/res/drawable/banner.xml', 'android/res/drawable/icon_foreground.xml', 'android/res/drawable-v26/icon.xml',
+    'android/res/drawable-mdpi/banner.png', 'android/res/drawable-hdpi/banner.png', 'android/res/drawable-xhdpi/banner.png',
+    'android/res/drawable-xxhdpi/banner.png', 'android/res/drawable-xxxhdpi/banner.png',
+    'android/res/values/colors.xml', 'android/src/app/frameshelf/player/MainActivity.java',
     '.github/workflows/verify.yml', '.github/workflows/build.yml'
 )
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
