@@ -3,7 +3,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $files = @(
-    '.gitignore', '.nojekyll', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
+    '.gitignore', '.nojekyll', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
     'index.html', 'style.css', 'app.mjs', 'library.mjs', 'media-store.mjs', 'server.mjs',
     'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go',
     'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/orbit.svg',
