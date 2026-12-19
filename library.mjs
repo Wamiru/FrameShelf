@@ -2,7 +2,7 @@ export const STORAGE_KEY = 'frameshelf.library.v1';
 
 export function pageFromHash(hash = '') {
   const page = hash.replace(/^#/, '');
-  return ['home', 'library', 'settings'].includes(page) ? page : 'home';
+  return ['home', 'discover', 'library', 'settings'].includes(page) ? page : 'home';
 }
 
 export const sample = {

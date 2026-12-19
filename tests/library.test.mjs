@@ -6,6 +6,7 @@ import { makeServer } from '../server.mjs';
 test('navigation hashes resolve to supported views', () => {
   assert.equal(pageFromHash('#library'), 'library');
   assert.equal(pageFromHash('#settings'), 'settings');
+  assert.equal(pageFromHash('#discover'), 'discover');
   assert.equal(pageFromHash('#unknown'), 'home');
   assert.equal(pageFromHash(), 'home');
 });

@@ -10,7 +10,7 @@
     "brand": "node tools/make-brand-icons.mjs",
     "test": "node --test tests/*.test.mjs",
     "lint": "eslint .",
-    "check": "node --check app.mjs && node --check library.mjs && node --check media-store.mjs && node --check server.mjs && node --check sw.js && node --check tools/make-assets.mjs"
+    "check": "node --check app.mjs && node --check library.mjs && node --check discovery.mjs && node --check media-store.mjs && node --check server.mjs && node --check sw.js && node --check tools/make-assets.mjs"
   },
   "devDependencies": { "eslint": "9.39.4" }
 }

@@ -21,6 +21,34 @@ Install Node.js 22 or newer, then run `npm start` from this folder. Open `http:/
 
 ## Use
 
+Open **Discover** to browse the bundled original shorts, the official [Sintel trailer](https://durian.blender.org/about/) from the Blender Foundation, and any catalogs you connect. The trailer streams from Blender's server and is credited under CC BY 3.0. Filter films and series, open a title for its sources or episodes, and save it to your shelf. Search covers connected catalogs and your library. Viewing progress stays in the current browser.
+
+### Trusted discovery providers
+
+In **Settings → Add provider**, enter the HTTPS URL of a FrameShelf catalog you trust. The server must allow cross-origin requests (CORS) from the app. FrameShelf fetches the catalog directly without credentials and rejects redirects. Providers and video hosts can see requests from your device. Connect only catalogs and videos you have permission to use. Provider URLs are included in library backups, so keep secrets out of them.
+
+A catalog is a JSON document with this structure. Replace the example URLs with authorized direct video URLs. Series use an `episodes` array, with each episode containing a `title` and `sources` array.
+
+```json
+{
+  "version": 1,
+  "name": "My film catalog",
+  "items": [
+    {
+      "id": "film-1",
+      "title": "Example film",
+      "type": "movie",
+      "year": "2026",
+      "description": "An original film.",
+      "poster": "https://example.com/poster.png",
+      "sources": [{ "url": "https://example.com/film.mp4", "quality": 720 }]
+    }
+  ]
+}
+```
+
+Catalogs support up to 250 titles. Title IDs must remain stable within a catalog. Video playback depends on browser codec support and the host's permissions. Saved titles retain a snapshot of their sources. FrameShelf has no built-in subscription access or DRM playback.
+
 - Three included original animated shorts demonstrate playback without an external service.
 - Add films using a local video file or direct HTTP or HTTPS video URLs. Multiple film sources can include a quality number before `|`, such as `1080 | https://example.com/video.mp4`. Play chooses the highest listed quality. Details lets you select a source.
 - Add series with one `Episode title | URL` per line. Playback position is saved locally per episode or film.

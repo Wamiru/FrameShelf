@@ -4,7 +4,7 @@ $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $files = @(
     '.gitignore', '.nojekyll', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
-    'index.html', 'style.css', 'app.mjs', 'library.mjs', 'media-store.mjs', 'server.mjs',
+    'index.html', 'style.css', 'app.mjs', 'library.mjs', 'discovery.mjs', 'media-store.mjs', 'server.mjs',
     'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go', 'launch_windows.go', 'launch_other.go',
     'assets/icon.svg', 'assets/icon-maskable.svg', 'assets/brand-mark.svg', 'assets/logo.svg', 'assets/logo-light.svg',
     'assets/logo.png', 'assets/logo-light.png', 'assets/frameshelf.ico', 'assets/frameshelf.icns',
@@ -13,7 +13,7 @@ $files = @(
     'assets/icon-maskable-512.png', 'frameshelf_windows_amd64.syso', 'assets/orbit.svg',
     'assets/tide.svg', 'assets/mountains.svg', 'media/quiet-orbit.mp4', 'media/tidal-light.mp4',
     'media/paper-mountains.mp4', 'tests/library.test.mjs', 'tests/ui.test.mjs',
-    'tests/branding.test.mjs', 'tools/make-assets.mjs', 'tools/make-brand-icons.mjs', 'tools/build-windows-icon.ps1',
+    'tests/branding.test.mjs', 'tests/discovery.test.mjs', 'tools/make-assets.mjs', 'tools/make-brand-icons.mjs', 'tools/build-windows-icon.ps1',
     'tools/install-linux.sh', 'packaging/linux/frameshelf.desktop', 'tools/build-desktop.ps1', 'tools/package-source.ps1',
     'android/build.ps1', 'android/AndroidManifest.xml', 'android/res/drawable/icon.xml',
     'android/res/drawable/banner.xml', 'android/res/drawable/icon_foreground.xml', 'android/res/drawable-v26/icon.xml',

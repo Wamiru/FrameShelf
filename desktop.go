@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-//go:embed index.html app.mjs library.mjs media-store.mjs style.css sw.js manifest.webmanifest assets media
+//go:embed index.html app.mjs library.mjs discovery.mjs media-store.mjs style.css sw.js manifest.webmanifest assets media
 var bundled embed.FS
 
 const instanceHeader = "X-FrameShelf-Instance"

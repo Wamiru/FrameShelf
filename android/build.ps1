@@ -21,7 +21,7 @@ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::Open("$out\base.apk", [System.IO.Compression.ZipArchiveMode]::Update)
 try {
     [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, "$out\dex\classes.dex", 'classes.dex') | Out-Null
-    $files = @('index.html', 'app.mjs', 'library.mjs', 'media-store.mjs', 'style.css', 'manifest.webmanifest', 'sw.js')
+    $files = @('index.html', 'app.mjs', 'library.mjs', 'discovery.mjs', 'media-store.mjs', 'style.css', 'manifest.webmanifest', 'sw.js')
     foreach ($folder in @('assets', 'media')) {
         $files += @(Get-ChildItem -LiteralPath (Join-Path $root $folder) -File | ForEach-Object { "$folder/$($_.Name)" })
     }

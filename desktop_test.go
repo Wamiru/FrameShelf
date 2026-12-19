@@ -45,7 +45,7 @@ func TestIdentifyRunningInstance(t *testing.T) {
 }
 
 func TestBundledFiles(t *testing.T) {
-	for _, path := range []string{"/", "/app.mjs", "/media-store.mjs", "/manifest.webmanifest", "/assets/icon-192.png", "/media/quiet-orbit.mp4"} {
+	for _, path := range []string{"/", "/app.mjs", "/discovery.mjs", "/media-store.mjs", "/manifest.webmanifest", "/assets/icon-192.png", "/media/quiet-orbit.mp4"} {
 		request := httptest.NewRequest(http.MethodGet, path, nil)
 		response := httptest.NewRecorder()
 		appHandler().ServeHTTP(response, request)

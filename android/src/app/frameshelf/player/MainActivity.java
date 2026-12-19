@@ -49,7 +49,7 @@ public final class MainActivity extends Activity {
                 if (!isLocal(uri)) return null;
                 String path = uri.getPath();
                 if (path == null || path.equals("/")) path = "/index.html";
-                if (!path.matches("/(index\\.html|app\\.mjs|library\\.mjs|media-store\\.mjs|style\\.css|manifest\\.webmanifest|sw\\.js|assets/[a-zA-Z0-9._-]+|media/[a-zA-Z0-9._-]+)")) return missing();
+                if (!path.matches("/(index\\.html|app\\.mjs|library\\.mjs|discovery\\.mjs|media-store\\.mjs|style\\.css|manifest\\.webmanifest|sw\\.js|assets/[a-zA-Z0-9._-]+|media/[a-zA-Z0-9._-]+)")) return missing();
                 try {
                     String name = path.substring(1);
                     InputStream input = getAssets().open(name);

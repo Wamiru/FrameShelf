@@ -26,12 +26,18 @@ test('initial view and navigation render without external services', async () =>
     const click = (dataset) => handlers.click({ target: { closest: () => ({ dataset, classList: { contains: () => false } }) } });
     click({ page: 'library' });
     assert.match(node('#app').innerHTML, /Library/);
-    assert.match(node('#app').innerHTML, /Tidal Light/);
+    assert.doesNotMatch(node('#app').innerHTML, /Tidal Light/);
     assert.equal(location.hash, '#library');
+    click({ page: 'discover' });
+    assert.match(node('#app').innerHTML, /FrameShelf originals/);
+    assert.match(node('#app').innerHTML, /Tidal Light/);
+    click({ filter: 'series' });
+    assert.doesNotMatch(node('#app').innerHTML, /Tidal Light/);
+    click({ filter: 'all' });
     click({ page: 'settings' });
     assert.match(node('#app').innerHTML, /Library backup/);
     location.hash = '#library'; handlers.hashchange();
-    assert.match(node('#app').innerHTML, /Tidal Light/);
+    assert.doesNotMatch(node('#app').innerHTML, /Tidal Light/);
     assert.match(node('#app').innerHTML, /<h2>Library<\/h2>/);
   } finally {
     globalThis.document = previousDocument;
