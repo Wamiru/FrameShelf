@@ -5,7 +5,7 @@ New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $files = @(
     '.gitignore', '.nojekyll', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
     'index.html', 'style.css', 'app.mjs', 'library.mjs', 'media-store.mjs', 'server.mjs',
-    'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go',
+    'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go', 'launch_windows.go', 'launch_other.go',
     'assets/icon.svg', 'assets/icon-maskable.svg', 'assets/brand-mark.svg', 'assets/logo.svg', 'assets/logo-light.svg',
     'assets/logo.png', 'assets/logo-light.png', 'assets/frameshelf.ico', 'assets/frameshelf.icns',
     'assets/icon-16.png', 'assets/icon-32.png', 'assets/icon-48.png', 'assets/icon-64.png', 'assets/icon-128.png',

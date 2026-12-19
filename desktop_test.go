@@ -3,8 +3,46 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"runtime"
+	"strings"
+	"syscall"
 	"testing"
 )
+
+func TestAddressInUse(t *testing.T) {
+	if !addressInUse(syscall.EADDRINUSE) {
+		t.Fatal("address in use was not recognized")
+	}
+	if runtime.GOOS == "windows" && !addressInUse(syscall.Errno(10048)) {
+		t.Fatal("Windows address in use was not recognized")
+	}
+}
+
+func TestIdentifyRunningInstance(t *testing.T) {
+	for _, test := range []struct {
+		name, body, header string
+		status             int
+		want               bool
+	}{
+		{"current", "", "1", http.StatusOK, true},
+		{"legacy", `<title>FrameShelf</title><script src="./app.mjs"></script><link href="./manifest.webmanifest">`, "", http.StatusOK, true},
+		{"unrelated", `<title>FrameShelf</title>`, "", http.StatusOK, false},
+		{"error", "", "1", http.StatusInternalServerError, false},
+		{"redirect", "", "1", http.StatusFound, false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set(instanceHeader, test.header)
+				w.WriteHeader(test.status)
+				_, _ = w.Write([]byte(test.body))
+			}))
+			defer server.Close()
+			if got := isFrameShelfInstance(strings.TrimPrefix(server.URL, "http://")); got != test.want {
+				t.Fatalf("identified = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
 
 func TestBundledFiles(t *testing.T) {
 	for _, path := range []string{"/", "/app.mjs", "/media-store.mjs", "/manifest.webmanifest", "/assets/icon-192.png", "/media/quiet-orbit.mp4"} {

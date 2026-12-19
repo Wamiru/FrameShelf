@@ -1,20 +1,55 @@
 package main
 
 import (
+	"bytes"
 	"embed"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"os/exec"
 	"runtime"
+	"syscall"
 	"time"
 )
 
 //go:embed index.html app.mjs library.mjs media-store.mjs style.css sw.js manifest.webmanifest assets media
 var bundled embed.FS
+
+const instanceHeader = "X-FrameShelf-Instance"
+
+func addressInUse(err error) bool {
+	// Windows reports WSAEADDRINUSE (10048) for a failed socket bind.
+	return errors.Is(err, syscall.EADDRINUSE) ||
+		(runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(10048)))
+}
+
+// Older FrameShelf versions identify themselves through their bundled page.
+func isFrameShelfInstance(address string) bool {
+	client := &http.Client{
+		Timeout:       time.Second,
+		Transport:     &http.Transport{DisableKeepAlives: true},
+		CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	response, err := client.Get("http://" + address + "/")
+	if err != nil {
+		return false
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return false
+	}
+	if response.Header.Get(instanceHeader) == "1" {
+		return true
+	}
+	page, err := io.ReadAll(io.LimitReader(response.Body, 32<<10))
+	return err == nil && bytes.Contains(page, []byte("<title>FrameShelf</title>")) &&
+		bytes.Contains(page, []byte(`src="./app.mjs"`)) && bytes.Contains(page, []byte(`href="./manifest.webmanifest"`))
+}
 
 func appHandler() http.Handler {
 	files := http.FileServer(http.FS(bundled))
@@ -71,11 +106,24 @@ func main() {
 		log.Fatal("Port must be between 1 and 65535")
 	}
 	address := fmt.Sprintf("127.0.0.1:%d", *port)
+	url := "http://" + address + "/"
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
+		if addressInUse(err) {
+			if isFrameShelfInstance(address) {
+				log.Printf("FrameShelf is already running at %s", url)
+				if !*noOpen {
+					openBrowser(url)
+				}
+				return
+			}
+			err = fmt.Errorf("port %d is in use by another program. Start FrameShelf with -port <number> to choose another port: %w", *port, err)
+		}
+		if !*noOpen {
+			showLaunchError(err.Error())
+		}
 		log.Fatal(err)
 	}
-	url := "http://" + address + "/"
 	log.Printf("FrameShelf is available at %s. Keep this window open while using it.", url)
 	if !*noOpen {
 		openBrowser(url)
@@ -87,6 +135,7 @@ func main() {
 			http.Error(w, "Invalid host", http.StatusForbidden)
 			return
 		}
+		w.Header().Set(instanceHeader, "1")
 		handler.ServeHTTP(w, r)
 	})}
 	log.Fatal(server.Serve(listener))

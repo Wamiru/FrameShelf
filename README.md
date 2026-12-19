@@ -47,6 +47,8 @@ On Windows, install JDK 17 and Android SDK platform 30 and build-tools. Run `pow
 
 The desktop executable embeds the web app and original short. It starts a loopback-only server and opens the default browser. Keep its terminal window open while using the app. No Node.js or Stremio installation is needed to run it. The default address is `http://127.0.0.1:4174/`. Use `-port 4175` to change the port or `-no-open` to skip opening the browser. A different port has a separate browser library.
 
+Launching FrameShelf again opens the existing instance in your browser. If another program owns the selected port, FrameShelf reports the conflict. On Windows the Start menu shortcut can launch the desktop executable directly.
+
 Install Go 1.22 or newer to build. On Windows run `powershell -ExecutionPolicy Bypass -File tools/build-desktop.ps1` to cross-compile Windows and Linux x64 binaries under `dist/`. Run `go test ./...` to verify the embedded server. Linux users may need to mark the binary executable after downloading it.
 
 ## Verification
