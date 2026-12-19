@@ -1,0 +1,45 @@
+# FrameShelf
+
+An independent, local-first video library. FrameShelf runs without a Stremio account, server, core, or installed application. It has no analytics or built-in third-party catalog. Add direct video URLs you have permission to watch.
+
+## Run locally
+
+Install Node.js 22 or newer, then run `npm start` from this folder. Open `http://127.0.0.1:4173`. Running the app needs no package installation. Set `PORT` to change the local port.
+
+## Use
+
+- Three included original animated shorts demonstrate playback without an external service.
+- Add films using a local video file or direct HTTP or HTTPS video URLs. Multiple film sources can include a quality number before `|`, such as `1080 | https://example.com/video.mp4`. Play chooses the highest listed quality. Details lets you select a source.
+- Add series with one `Episode title | URL` per line. Playback position is saved locally per episode or film.
+- Search, edit or remove titles, save titles to the shelf, and export or restore JSON backups from Settings. Removal and import ask for confirmation. Local video files are stored in the browser's IndexedDB and are not included in JSON backups. Local file references only work on the original device and browser profile.
+- Browser codec support and the remote host determine which videos play. Authentication, torrent streaming, automatic metadata discovery, transcoding, and account sync are outside this version.
+
+## Install and publish
+
+Serve the contents of this folder from any HTTPS static host, including GitHub Pages. The relative paths support a repository subdirectory. On a supported browser, use its Install app or Add to Home Screen command. The service worker caches the app and included short for offline use after the first successful load. Remote videos require a connection and their host must permit playback. Localhost also supports installation during development.
+
+For GitHub Pages, create a repository containing the contents of `FrameShelf` at its root, then enable Pages for the branch and root directory. Review the files before publishing. No credentials, account details, or signing keys belong in the repository. Browser storage is specific to the site origin and browser profile, so export a backup before moving hosts.
+
+The **Build installers** GitHub Actions workflow can be run manually to produce downloadable desktop binaries and a debug Android APK. It uploads only those artifacts. Use a private release signing key for any public Android release. Backups can contain private video URLs, so keep them private.
+
+To make a source ZIP for a new repository, run `powershell -ExecutionPolicy Bypass -File tools/package-source.ps1`. It includes an explicit list of source files and excludes build outputs and signing keys.
+
+### Android APK
+
+The Android wrapper bundles the app and works without a separately installed streaming service. It supports Android 7 and newer with an up-to-date Android System WebView. It uses Internet permission for user-provided HTTPS videos and the system file picker for local videos. Android blocks cleartext HTTP video URLs. No account or broad storage permission is requested.
+
+On Windows, install JDK 17 and Android SDK platform 30 and build-tools. Run `powershell -ExecutionPolicy Bypass -File android/build.ps1 -SdkRoot <sdk-path>` from this folder. The script creates a debug-signed APK under `dist/` and keeps its debug key there. The ignored debug key is for local testing only. For a public release, use your own release signing key and an appropriate release signing process. Keep that key outside the repository. Android TV and phone installation and playback still need device testing.
+
+### Windows and Linux
+
+The desktop executable embeds the web app and original short. It starts a loopback-only server and opens the default browser. Keep its terminal window open while using the app. No Node.js or Stremio installation is needed to run it. The default address is `http://127.0.0.1:4174/`. Use `-port 4175` to change the port or `-no-open` to skip opening the browser. A different port has a separate browser library.
+
+Install Go 1.22 or newer to build. On Windows run `powershell -ExecutionPolicy Bypass -File tools/build-desktop.ps1` to cross-compile Windows and Linux x64 binaries under `dist/`. Run `go test ./...` to verify the embedded server. Linux users may need to mark the binary executable after downloading it.
+
+## Verification
+
+Run `npm test`, `npm run check`, and `go test ./...`. Install development dependencies with `npm install` and run `npm run lint`. Tests cover library validation, source selection, progress, navigation and local HTTP serving. Test installation and playback on each target browser and Android device before release. The included Android build is debug-signed. Desktop builds are standalone executables that open the browser.
+
+## Project boundaries
+
+The implementation and artwork in this folder are original. The existing Stremio Lite fork remains a separate project with its own license and attribution. The name FrameShelf is a working project name; check availability before public distribution.

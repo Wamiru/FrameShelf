@@ -1,0 +1,93 @@
+package main
+
+import (
+	"embed"
+	"flag"
+	"fmt"
+	"io/fs"
+	"log"
+	"net"
+	"net/http"
+	"os/exec"
+	"runtime"
+	"time"
+)
+
+//go:embed index.html app.mjs library.mjs media-store.mjs style.css sw.js manifest.webmanifest assets media
+var bundled embed.FS
+
+func appHandler() http.Handler {
+	files := http.FileServer(http.FS(bundled))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		name := r.URL.Path
+		if name == "/" {
+			name = "/index.html"
+		}
+		if !fs.ValidPath(name[1:]) {
+			http.NotFound(w, r)
+			return
+		}
+		if _, err := fs.Stat(bundled, name[1:]); err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		if len(name) >= 4 && name[len(name)-4:] == ".mjs" {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		}
+		if name == "/manifest.webmanifest" {
+			w.Header().Set("Content-Type", "application/manifest+json")
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		files.ServeHTTP(w, r)
+	})
+}
+
+func openBrowser(url string) {
+	var command *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		command = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	case "darwin":
+		command = exec.Command("open", url)
+	default:
+		command = exec.Command("xdg-open", url)
+	}
+	if err := command.Start(); err != nil {
+		log.Printf("Open %s in your browser: %v", url, err)
+		return
+	}
+	go func() { _ = command.Wait() }()
+}
+
+func main() {
+	port := flag.Int("port", 4174, "local port")
+	noOpen := flag.Bool("no-open", false, "do not open the browser")
+	flag.Parse()
+	if *port < 1 || *port > 65535 {
+		log.Fatal("Port must be between 1 and 65535")
+	}
+	address := fmt.Sprintf("127.0.0.1:%d", *port)
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		log.Fatal(err)
+	}
+	url := "http://" + address + "/"
+	log.Printf("FrameShelf is available at %s. Keep this window open while using it.", url)
+	if !*noOpen {
+		openBrowser(url)
+	}
+	// Restrict Host to the loopback address to prevent DNS rebinding.
+	handler := appHandler()
+	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != address {
+			http.Error(w, "Invalid host", http.StatusForbidden)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	})}
+	log.Fatal(server.Serve(listener))
+}
