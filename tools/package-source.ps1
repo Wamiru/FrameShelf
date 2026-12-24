@@ -6,6 +6,7 @@ $files = @(
     '.gitignore', '.nojekyll', 'AGENTS.md', 'LICENSE', 'README.md', 'package.json', 'pnpm-lock.yaml', 'eslint.config.mjs',
     'index.html', 'style.css', 'app.mjs', 'library.mjs', 'discovery.mjs', 'media-store.mjs', 'server.mjs',
     'sw.js', 'manifest.webmanifest', 'go.mod', 'desktop.go', 'desktop_test.go', 'launch_windows.go', 'launch_other.go',
+    'native/FrameShelf.cs', 'tools/build-native-windows.ps1',
     'assets/icon.svg', 'assets/icon-maskable.svg', 'assets/brand-mark.svg', 'assets/logo.svg', 'assets/logo-light.svg',
     'assets/logo.png', 'assets/logo-light.png', 'assets/frameshelf.ico', 'assets/frameshelf.icns',
     'assets/icon-16.png', 'assets/icon-32.png', 'assets/icon-48.png', 'assets/icon-64.png', 'assets/icon-128.png',

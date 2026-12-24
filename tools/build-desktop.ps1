@@ -6,7 +6,8 @@ $oldOs = $env:GOOS; $oldArch = $env:GOARCH; $oldToolchain = $env:GOTOOLCHAIN
 Push-Location $root
 try {
     $env:GOTOOLCHAIN = 'local'; $env:GOARCH = 'amd64'
-    foreach ($target in @('windows', 'linux')) {
+    & (Join-Path $PSScriptRoot 'build-native-windows.ps1') -OutputDirectory $dist
+    foreach ($target in @('linux')) {
         $env:GOOS = $target
         $suffix = if ($target -eq 'windows') { '.exe' } else { '' }
         $output = Join-Path $dist "frameshelf-$target-amd64$suffix"

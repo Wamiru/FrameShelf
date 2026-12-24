@@ -5,13 +5,29 @@
   <img src="assets/logo-light.svg" alt="FrameShelf" width="360">
 </picture>
 
-An independent, local-first video library. FrameShelf runs without a Stremio account, server, core, or installed application. It has no analytics or built-in third-party catalog. Add direct video URLs you have permission to watch.
+FrameShelf is an independent, local-first video library. The Windows desktop edition is a native WPF application with an integrated video player. It runs in its own window without a browser, local web server, Node.js, or Stremio. Add local files or HTTPS video URLs you have permission to watch.
+
+The repository also contains the earlier web, Linux browser-launcher, and Android WebView editions. Those editions remain available for development and are not native applications.
+
+## Windows desktop
+
+Build on 64-bit Windows with the .NET Framework 4.x compiler and WPF installed.
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File tools/build-native-windows.ps1
+~~~
+
+Run `dist/frameshelf-windows-amd64.exe`. The executable includes the original shorts and the FrameShelf icon. It uses Windows media codecs and stores library data under `%LOCALAPPDATA%\FrameShelf\Native`. A second launch focuses the existing desktop window.
+
+Use **Discover** to browse the included titles, select a source or episode, and save titles to your shelf. **Add video** accepts local files and HTTPS URLs. **Settings** connects trusted catalogs and imports or exports library backups. The native library is separate from browser storage. Export a browser backup and import it in Settings to migrate supported titles and progress. Browser-only local files must be added again.
+
+Playback depends on the source and codecs installed in Windows. Video files remain at their selected locations. Keep backups private because they can contain file paths and video URLs.
 
 ## Brand assets
 
 The stacked frames and play symbol use mint `#9cf3d0`, blue `#66a9ff`, and charcoal `#10141c`. The logo files include a light-background version. Transparent SVG and PNG logos, a standalone mark, PNG icons, a Windows ICO, and a macOS ICNS are in `assets/`.
 
-The web app uses the logo, favicon, Apple touch icon, and PWA icons. Android uses a legacy vector icon, an adaptive icon on Android 8+, and a TV banner. The Windows executable embeds the ICO through the checked-in `frameshelf_windows_amd64.syso` resource. Linux desktop integration is available through `sh tools/install-linux.sh` after building, with `~/.local/bin` on the desktop session PATH. The ICNS is ready for a macOS app bundle.
+The web app uses the logo, favicon, Apple touch icon, and PWA icons. Android uses a legacy vector icon, an adaptive icon on Android 8+, and a TV banner. The native Windows build embeds `assets/frameshelf.ico`. Linux browser-launcher integration is available through `sh tools/install-linux.sh` after building, with `~/.local/bin` on the desktop session PATH. The ICNS is ready for a macOS app bundle.
 
 Edit `tools/make-brand-icons.mjs` and run `npm run brand` to regenerate the artwork. After changing the ICO, run `powershell -ExecutionPolicy Bypass -File tools/build-windows-icon.ps1` to regenerate the Windows resource. This step requires Go and downloads the pinned `rsrc` tool. Normal builds use the checked-in resource.
 
@@ -71,17 +87,17 @@ The Android wrapper bundles the app and works without a separately installed str
 
 On Windows, install JDK 17 and Android SDK platform 30 and build-tools. Run `powershell -ExecutionPolicy Bypass -File android/build.ps1 -SdkRoot <sdk-path>` from this folder. The script creates a debug-signed APK under `dist/` and keeps its debug key there. The ignored debug key is for local testing only. For a public release, use your own release signing key and an appropriate release signing process. Keep that key outside the repository. Android TV and phone installation and playback still need device testing.
 
-### Windows and Linux
+### Legacy Linux browser launcher
 
-The desktop executable embeds the web app and original short. It starts a loopback-only server and opens the default browser. Keep its terminal window open while using the app. No Node.js or Stremio installation is needed to run it. The default address is `http://127.0.0.1:4174/`. Use `-port 4175` to change the port or `-no-open` to skip opening the browser. A different port has a separate browser library.
+The Linux launcher embeds the web app and original short. It starts a loopback-only server and opens the default browser. Keep its terminal window open while using it. The default address is `http://127.0.0.1:4174/`. Use `-port 4175` to change the port or `-no-open` to skip opening the browser. A different port has a separate browser library.
 
 Launching FrameShelf again opens the existing instance in your browser. If another program owns the selected port, FrameShelf reports the conflict. On Windows the Start menu shortcut can launch the desktop executable directly.
 
-Install Go 1.22 or newer to build. On Windows run `powershell -ExecutionPolicy Bypass -File tools/build-desktop.ps1` to cross-compile Windows and Linux x64 binaries under `dist/`. Run `go test ./...` to verify the embedded server. Linux users may need to mark the binary executable after downloading it.
+Install Go 1.22 or newer to build the legacy launcher. On Windows run `powershell -ExecutionPolicy Bypass -File tools/build-desktop.ps1` to build the native Windows app and the Linux browser launcher under `dist/`. Run `go test ./...` to verify the embedded server. Linux users may need to mark the binary executable after downloading it.
 
 ## Verification
 
-Run `npm test`, `npm run check`, and `go test ./...`. Install development dependencies with `npm install` and run `npm run lint`. Tests cover library validation, source selection, progress, navigation and local HTTP serving. Test installation and playback on each target browser and Android device before release. The included Android build is debug-signed. Desktop builds are standalone executables that open the browser.
+Run `npm test`, `npm run check`, and `go test ./...`. Install development dependencies with `npm install` and run `npm run lint`. The native Windows build runs an embedded self-test. Test installation and playback on each target platform before release. The included Android build is debug-signed.
 
 ## Project boundaries
 
